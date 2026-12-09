@@ -1,0 +1,8 @@
+# Dummy values for the local ArgoCD notification test. No secrets.
+# cluster3 has NO deployment notifications configured (its ApplicationSet sets no slack_channel_id), so no PreSync hook exists for it.
+cluster:
+  id: cluster3
+instance:
+  id: inst3
+mas_channel: "9.2.x-dev"
+domain: "inst3.v1.example.invalid"
