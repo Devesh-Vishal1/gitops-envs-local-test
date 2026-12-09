@@ -1,0 +1,47 @@
+# Local test stand-in for root-applications/ibm-mas-cluster-root/templates/099-instance-appset.yaml (cluster2).
+# Like 099, the git generator only reads files under THIS cluster's folder, so a change under another cluster never regenerates these Applications.
+# No secrets: the Slack webhook is not passed here, the hook falls back to argocd-notifications-secret in the argocd namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: instance-appset.cluster2
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/Devesh-Vishal1/gitops-envs-local-test
+        revision: main
+        files:
+          - path: "acct/cluster2/*/params.yaml"
+  template:
+    metadata:
+      name: "suite.{{.cluster.id}}.{{.instance.id}}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/ibm-mas/gitops
+        targetRevision: MASCORE-21755
+        path: instance-applications/130-ibm-mas-suite
+        helm:
+          valuesObject:
+            instance_id: "{{.instance.id}}"
+            cluster_id: "{{.cluster.id}}"
+            argo_namespace: argocd
+            application_admin_role: local-test-admin
+            slack_channel_id: CLOCALTEST
+            mas_channel: "{{.mas_channel}}"
+            domain: "{{.domain}}"
+            dns_provider: none
+            deployment_notifications:
+              argocd_url: https://localhost:8080
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: argocd
+      syncPolicy:
+        automated:
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - SkipDryRunOnMissingResource=true

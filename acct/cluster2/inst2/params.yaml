@@ -1,0 +1,9 @@
+# Dummy values for the local ArgoCD notification test. No secrets.
+# The suite Application for cluster2/inst2 is generated from this file.
+# Changing "domain" changes the rendered Suite manifest, so the Application goes OutOfSync and auto-syncs (PreSync hook runs).
+cluster:
+  id: cluster2
+instance:
+  id: inst2
+mas_channel: "9.2.x-dev"
+domain: "inst2.v1.example.invalid"
