@@ -6,4 +6,4 @@ cluster:
 instance:
   id: inst2
 mas_channel: "9.2.x-dev"
-domain: "inst2.v2.example.invalid"
+domain: "inst2.v3.example.invalid"
