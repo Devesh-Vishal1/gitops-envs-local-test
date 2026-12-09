@@ -18,6 +18,8 @@ spec:
   template:
     metadata:
       name: "suite.{{.cluster.id}}.{{.instance.id}}"
+      annotations:
+        notifications.argoproj.io/subscribe.on-sync-running.workspace1: CLOCALTEST
     spec:
       project: default
       source:
@@ -30,14 +32,11 @@ spec:
             cluster_id: "{{.cluster.id}}"
             argo_namespace: argocd
             application_admin_role: local-test-admin
-            slack_channel_id: CLOCALTEST
             mas_channel: "{{.mas_channel}}"
             domain: "{{.domain}}"
             dns_provider: none
-            deployment_notifications:
-              argocd_url: https://localhost:8080
-              # kind has no SCC to assign a UID, and the CLI image user is non-numeric, so runAsNonRoot needs an explicit numeric user
-              run_as_user: 1001
+            # base64 of {"auths":{}} : empty docker config, no credentials. Only makes the ibm-entitlement Secret valid so the sync completes (no hook retries).
+            ibm_entitlement_key: eyJhdXRocyI6e319
       destination:
         server: https://kubernetes.default.svc
         namespace: argocd

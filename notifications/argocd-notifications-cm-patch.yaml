@@ -1,0 +1,21 @@
+# Local test only: ArgoCD notification config for the "Deployment Started" message (annotation route, no CLI image hook).
+# The service is named workspace1 so the Application annotation is the same as in the real chart:
+#   notifications.argoproj.io/subscribe.on-sync-running.workspace1: <channel>
+# Locally it is a generic "webhook" service because an incoming-webhook URL is not a Slack bot token (the real service is "slack").
+# The webhook URL is NOT in this file: $slack-webhook-url is read from the "slack-webhook-url" key of argocd-notifications-secret.
+data:
+  service.webhook.workspace1: |
+    url: $slack-webhook-url
+    headers:
+      - name: Content-Type
+        value: application/json
+  template.app-deployment-started: |
+    webhook:
+      workspace1:
+        method: POST
+        body: |
+          {"text": "Deployment update for '{{.app.metadata.name}}': Deployment Started"}
+  trigger.on-sync-running: |
+    - when: app.status.operationState != nil and app.status.operationState.phase in ['Running']
+      oncePer: app.status.operationState.startedAt
+      send: [app-deployment-started]
