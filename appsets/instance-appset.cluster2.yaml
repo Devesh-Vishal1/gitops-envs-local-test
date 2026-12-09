@@ -36,6 +36,8 @@ spec:
             dns_provider: none
             deployment_notifications:
               argocd_url: https://localhost:8080
+              # kind has no SCC to assign a UID, and the CLI image user is non-numeric, so runAsNonRoot needs an explicit numeric user
+              run_as_user: 1001
       destination:
         server: https://kubernetes.default.svc
         namespace: argocd
