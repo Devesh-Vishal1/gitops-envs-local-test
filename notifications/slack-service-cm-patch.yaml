@@ -1,0 +1,49 @@
+# Local test only: same content as gitops cluster-applications/000-argocd-notifications (service.webhook.slack + stages/sync-running).
+# The webhook URL is NOT here: $slack-webhook-url is read from key slack-webhook-url of argocd-notifications-secret.
+data:
+  service.webhook.slack: |
+    url: $slack-webhook-url
+    headers:
+    - name: Content-Type
+      value: application/json
+  template.sync-running: |
+    webhook:
+      slack:
+        method: POST
+        body: |
+          {
+            "attachments": [
+              {
+                "color": "#3B82D4",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Deployment update for instance {{index .app.metadata.labels "instance"}}: Deployment Started ({{.app.metadata.name}})*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "fields": [
+                      {"type": "mrkdwn", "text": "*Instance ID:* {{index .app.metadata.labels "instance"}}"},
+                      {"type": "mrkdwn", "text": "*Application:* {{.app.metadata.name}}"},
+                      {"type": "mrkdwn", "text": "*Deployed by:* {{with .app.status.operationState}}{{with .operation}}{{with .initiatedBy}}{{if .username}}{{.username}}{{else}}automated{{end}}{{end}}{{end}}{{end}}"},
+                      {"type": "mrkdwn", "text": "*Sync Status:* {{.app.status.sync.status}}"}
+                    ]
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Revision:* {{.app.status.sync.revision}}{{if .context.argocdUrl}}\n*ArgoCD:* {{.context.argocdUrl}}/applications/{{.app.metadata.name}}{{end}}"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+  trigger.on-sync-running: |
+    - when: app.status.operationState != nil and app.status.operationState.phase in ['Running']
+      oncePer: app.status.operationState.startedAt
+      send: [sync-running]

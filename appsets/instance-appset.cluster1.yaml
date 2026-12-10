@@ -19,7 +19,7 @@ spec:
     metadata:
       name: "suite.{{.cluster.id}}.{{.instance.id}}"
       annotations:
-        notifications.argoproj.io/subscribe.on-sync-running.workspace1: CLOCALTEST
+        notifications.argoproj.io/subscribe.on-sync-running.slack: slack
     spec:
       project: default
       source:
