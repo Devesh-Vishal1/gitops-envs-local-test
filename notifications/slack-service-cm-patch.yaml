@@ -17,12 +17,13 @@ data:
             "attachments": [
               {
                 "color": "#2EB67D",
+                "fallback": "Deployment update for tenant “{{index .app.metadata.labels "instance"}}”: Deployment Started",
                 "blocks": [
                   {
                     "type": "section",
                     "text": {
                       "type": "mrkdwn",
-                      "text": "*Deployment update for instance {{index .app.metadata.labels "instance"}}: Deployment Started ({{.app.metadata.name}})*"
+                      "text": "*Deployment update for tenant “{{index .app.metadata.labels "instance"}}”: Deployment Started*"
                     }
                   },
                   {
@@ -38,7 +39,7 @@ data:
                     "type": "section",
                     "text": {
                       "type": "mrkdwn",
-                      "text": "*Revision:* {{.app.status.sync.revision}}{{if .context.argocdUrl}}\n*Console:* {{.context.argocdUrl}}/applications/{{.app.metadata.name}}\n*ArgoCD:* {{.context.argocdUrl}}{{end}}"
+                      "text": "*Console:* {{with .app.metadata.annotations}}{{with index . "mas.ibm.com/domain"}}<https://admin.{{.}}>{{else}}n/a{{end}}{{else}}n/a{{end}}\n\n*ArgoCD:* {{if .context.argocdUrl}}<{{.context.argocdUrl}}/applications/{{.app.metadata.name}}>{{else}}n/a{{end}}"
                     }
                   }
                 ]
