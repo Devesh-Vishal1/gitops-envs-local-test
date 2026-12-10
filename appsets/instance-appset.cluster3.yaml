@@ -18,6 +18,8 @@ spec:
   template:
     metadata:
       name: "suite.{{.cluster.id}}.{{.instance.id}}"
+      labels:
+        instance: "{{.instance.id}}"
     spec:
       project: default
       source:
