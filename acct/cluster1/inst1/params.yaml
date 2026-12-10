@@ -6,5 +6,5 @@ cluster:
 instance:
   id: inst1
 mas_channel: "9.2.x-dev"
-domain: "slack-t1.v5.example.invalid"
+domain: "slack-t3.c1.example.invalid"
 # slack-service test 1796885841
