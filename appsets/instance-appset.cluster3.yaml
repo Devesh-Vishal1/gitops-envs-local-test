@@ -24,7 +24,7 @@ spec:
       project: default
       source:
         repoURL: https://github.com/ibm-mas/gitops
-        targetRevision: MASCORE-21755
+        targetRevision: MASCORE-21755-ArgoCD-Anotaion
         path: instance-applications/130-ibm-mas-suite
         helm:
           valuesObject:
