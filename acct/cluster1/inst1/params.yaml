@@ -7,3 +7,4 @@ instance:
   id: inst1
 mas_channel: "9.2.x-dev"
 domain: "inst1.v5.example.invalid"
+# slack-service test 1796885841
