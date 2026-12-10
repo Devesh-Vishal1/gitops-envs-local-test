@@ -1,6 +1,8 @@
-# Local test only: same content as gitops cluster-applications/000-argocd-notifications (service.webhook.slack + stages/sync-running).
+# Local test only: same content as gitops cluster-applications/000-argocd-notifications (service.webhook.slack + stages/sync-running + argocdUrl context).
 # The webhook URL is NOT here: $slack-webhook-url is read from key slack-webhook-url of argocd-notifications-secret.
 data:
+  context: |
+    argocdUrl: https://argocd.example.invalid
   service.webhook.slack: |
     url: $slack-webhook-url
     headers:
@@ -14,7 +16,7 @@ data:
           {
             "attachments": [
               {
-                "color": "#3B82D4",
+                "color": "#2EB67D",
                 "blocks": [
                   {
                     "type": "section",
@@ -27,16 +29,16 @@ data:
                     "type": "section",
                     "fields": [
                       {"type": "mrkdwn", "text": "*Instance ID:* {{index .app.metadata.labels "instance"}}"},
-                      {"type": "mrkdwn", "text": "*Application:* {{.app.metadata.name}}"},
+                      {"type": "mrkdwn", "text": "*Domain:* {{with .app.metadata.annotations}}{{with index . "mas.ibm.com/domain"}}{{.}}{{else}}n/a{{end}}{{else}}n/a{{end}}"},
                       {"type": "mrkdwn", "text": "*Deployed by:* {{with .app.status.operationState}}{{with .operation}}{{with .initiatedBy}}{{if .username}}{{.username}}{{else}}automated{{end}}{{end}}{{end}}{{end}}"},
-                      {"type": "mrkdwn", "text": "*Sync Status:* {{.app.status.sync.status}}"}
+                      {"type": "mrkdwn", "text": "*Channel:* {{with .app.metadata.annotations}}{{with index . "mas.ibm.com/channel"}}{{.}}{{else}}n/a{{end}}{{else}}n/a{{end}}"}
                     ]
                   },
                   {
                     "type": "section",
                     "text": {
                       "type": "mrkdwn",
-                      "text": "*Revision:* {{.app.status.sync.revision}}{{if .context.argocdUrl}}\n*ArgoCD:* {{.context.argocdUrl}}/applications/{{.app.metadata.name}}{{end}}"
+                      "text": "*Revision:* {{.app.status.sync.revision}}{{if .context.argocdUrl}}\n*Console:* {{.context.argocdUrl}}/applications/{{.app.metadata.name}}\n*ArgoCD:* {{.context.argocdUrl}}{{end}}"
                     }
                   }
                 ]

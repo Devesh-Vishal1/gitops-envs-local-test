@@ -22,6 +22,8 @@ spec:
         instance: "{{.instance.id}}"
       annotations:
         notifications.argoproj.io/subscribe.on-sync-running.slack: slack
+        mas.ibm.com/domain: "acme-c2.example.invalid"
+        mas.ibm.com/channel: "9.1.x"
     spec:
       project: default
       source:
